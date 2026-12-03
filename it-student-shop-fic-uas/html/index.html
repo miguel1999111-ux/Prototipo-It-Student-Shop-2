@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a43">
+  <meta name="description" content="Compra, vende e intercambia artículos con la comunidad de la Facultad de Informática.">
+  <title>IT Student Shop</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/styles.css">
+  <script src="../js/state.js" defer></script>
+  <script src="../js/app.js" defer></script>
+</head>
+<body>
+  <!-- Encabezado del sitio -->   
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="IT Student Shop, inicio">
+      <span class="brand-mark" aria-hidden="true"><img src="../../images/Logo%20IT%20Student.jpg" alt=""></span>
+      <span>IT <span class="brand-accent">Student Shop</span></span>
+    </a>
+    <nav class="main-nav" aria-label="Navegación principal">
+      <a class="nav-link active" href="#catalogo" data-view="catalogo">Explorar</a>
+      <a class="nav-link" href="#pedidos" data-view="pedidos">Mis pedidos <span class="nav-count" id="orders-count">0</span></a>
+      <a class="nav-link" href="#analitica" data-view="analitica">Comunidad</a>
+    </nav>
+    <div class="header-actions">
+      <button class="button button-quiet" id="sell-button"><span aria-hidden="true">＋</span> Publicar artículo</button>
+      <button class="button button-outline login-button" id="profile-button">Iniciar sesión</button>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main>
+    <!-- Sección hero -->   
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="live-dot"></span> DEMO LOCAL · DATOS DE PRUEBA</div>
+        <h1 id="hero-title">Lo que necesitas,<br><span>está en el campus.</span></h1>
+        <p>Explora los artículos disponibles, publica los tuyos y prueba cómo funciona el mercado estudiantil. Todo desde tu navegador.</p>
+        <a class="button button-gold" href="#catalogo">Descubrir artículos <span aria-hidden="true">↘</span></a>
+        <div class="hero-proof"><div class="avatar-stack" aria-hidden="true"><i>JD</i><i>AL</i><i>MR</i><i>+</i></div><span><strong>Hecho por estudiantes,</strong><br>para estudiantes.</span></div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
+        <div class="hero-product"><span class="hero-product-icon">⌨️</span><span class="hero-product-label">Setup listo<br>para el semestre</span><span class="hero-product-price">$450</span></div>
+        <div class="floating-note note-top"><span>✦</span> Encuentra tesoros</div>
+        <div class="floating-note note-bottom"><span>↗</span> Trato entre estudiantes</div>
+        <span class="hero-spark spark-one">✳</span><span class="hero-spark spark-two">✦</span>
+      </div>
+      <div class="hero-footer"><span>01 — COMPRA LOCAL</span><span>SEGUNDA VIDA A TUS COSAS <b>✳</b></span></div>
+    </section>
+
+    <!-- Sección del catálogo -->   
+    <section class="market-section" id="catalogo">
+      <div class="section-heading">
+        <div><div class="eyebrow eyebrow-dark">VISTA PREVIA DEL CATÁLOGO</div><h2>Encuentra tu próximo <span>favorito.</span></h2></div>
+        <button class="text-button" id="clear-filters">Ver todo <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="market-toolbar">
+        <label class="search-box"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="¿Qué estás buscando?" autocomplete="off"><kbd>Ctrl K</kbd></label>
+        <div class="filter-group" id="category-filters" aria-label="Filtrar por categoría">
+          <button class="filter-chip selected" data-category="Todos">Todo</button>
+          <button class="filter-chip" data-category="Tecnología">⌘ Tecnología</button>
+          <button class="filter-chip" data-category="Libros">▤ Libros</button>
+          <button class="filter-chip" data-category="Accesorios">◈ Accesorios</button>
+          <button class="filter-chip" data-category="Servicios">✳ Servicios</button>
+        </div>
+        <label class="sort-select"><span class="sr-only">Ordenar productos</span><select id="sort-select"><option value="recent">Más recientes</option><option value="price-low">Precio: menor a mayor</option><option value="price-high">Precio: mayor a menor</option></select></label>
+      </div>
+      <div class="results-line"><span id="results-count">Cargando artículos…</span><span class="campus-location">⌖ Ciudad Universitaria, Culiacán</span></div>
+      <div class="product-grid" id="product-grid" aria-live="polite"></div>
+      <div class="empty-state hidden" id="empty-state"><span>⌕</span><h3>No encontramos coincidencias</h3><p>Prueba con otra búsqueda o categoría.</p><button class="button button-outline" id="reset-search">Limpiar filtros</button></div>
+    </section>
+
+    <!-- Sección de análisis -->   
+    <section class="community-strip" id="analitica">
+      <div><span class="eyebrow">MÁS QUE UN MERCADO</span><h2>La comunidad también<br>es parte del intercambio.</h2><p>Un espacio creado para compartir recursos y darle una segunda vida a lo que usamos en la facultad.</p></div>
+      <div class="community-stats"><div><strong id="stat-products">—</strong><span>artículos de prueba</span></div><div><strong id="stat-orders">—</strong><span>pedidos de prueba</span></div><div><strong>IT Student</strong><span>hecho para estudiantes</span></div></div>
+    </section>
+
+    <!-- Sección de pedidos -->   
+    <section class="orders-section hidden" id="pedidos">
+      <div class="section-heading"><div><div class="eyebrow eyebrow-dark">TU ACTIVIDAD</div><h2>Mis <span>pedidos.</span></h2></div><button class="button button-outline" data-view="catalogo">Volver al catálogo</button></div>
+      <div id="orders-list" class="orders-list"></div>
+    </section>
+  </main>
+
+  <!-- Pie de página -->
+  <footer class="site-footer">
+    <a class="brand footer-brand" href="#"><span class="brand-mark"><img src="../../images/Logo%20IT%20Student.jpg" alt=""></span>
+    <span>IT <span class="brand-accent">Student Shop</span></span></a><span>Demo de prueba · Los datos se guardan en este navegador. <b>✳</b></span>
+    <button class="text-button" id="reset-demo">Restablecer demo</button>
+  </footer>
+
+  <!-- Modal de producto -->
+  <dialog class="modal" id="product-modal" aria-labelledby="product-modal-title">
+    <form method="dialog" class="modal-close-form"><button class="modal-close" aria-label="Cerrar">×</button></form>
+    <div id="product-modal-content"></div>
+  </dialog>
+  <!-- Modal de venta -->
+  <dialog class="modal form-modal" id="sell-modal" aria-labelledby="sell-title">
+    <form method="dialog" class="modal-close-form"><button class="modal-close" aria-label="Cerrar">×</button></form>
+    <div class="eyebrow eyebrow-dark">DALE UNA SEGUNDA VIDA</div><h2 id="sell-title">Publica tu artículo.</h2><p class="modal-intro">Cuéntale a la comunidad qué tienes para ofrecer.</p>
+    <form id="sell-form" class="stacked-form">
+      <label>Nombre del artículo<input name="title" required maxlength="90" placeholder="Ej. Teclado mecánico 60%"></label>
+      <div class="form-row"><label>Precio (MXN)<input name="price" type="number" min="0" max="100000" step="1" required placeholder="500"></label><label>Categoría<select name="category" required><option value="Tecnología">Tecnología</option><option value="Libros">Libros</option><option value="Accesorios">Accesorios</option><option value="Servicios">Servicios</option></select></label></div>
+      <label>Descripción<textarea name="description" required maxlength="500" rows="3" placeholder="Describe el estado, detalles y dónde pueden encontrarte…"></textarea></label>
+      <label>URL de imagen <span class="optional">(opcional)</span><input name="image" type="url" placeholder="https://…"></label>
+      <button class="button button-primary submit-button" type="submit">Publicar artículo <span>→</span></button>
+      <p class="form-error hidden" id="sell-error" role="alert"></p>
+    </form>
+  </dialog>
+  <!-- Modal de perfil -->
+  <dialog class="modal form-modal" id="profile-modal" aria-labelledby="profile-title">
+    <form method="dialog" class="modal-close-form"><button class="modal-close" aria-label="Cerrar">×</button></form>
+    <div class="eyebrow eyebrow-dark">ACCESO A IT STUDENT SHOP</div><h2 id="profile-title">Inicia sesión.</h2><p class="modal-intro">Entra como estudiante para probar las funciones de compra y venta.</p>
+    <div id="login-panel">
+      <form id="profile-form" class="stacked-form">
+        <label>Correo universitario<input name="email" type="email" required placeholder="alex@uas.edu.mx"></label>
+        <label>Contraseña de prueba<input name="password" type="password" minlength="4" required placeholder="Al menos 4 caracteres"></label>
+        <button class="button button-primary submit-button" type="submit">Iniciar sesión<span>→</span></button>
+        <p class="form-error hidden" id="login-error" role="alert"></p>
+        <div class="auth-links"><button class="text-button" id="open-register" type="button">Crear cuenta</button><button class="text-button" id="open-recovery" type="button">¿Olvidaste tu contraseña?</button></div>
+        <p class="login-note">Inicio de sesión y verificación de dos pasos simulados. No uses una contraseña real; no se guarda.</p>
+      </form>
+    </div>
+    <div id="account-panel" class="hidden">
+      <p class="modal-intro" id="account-details"></p>
+      <button class="button button-outline submit-button" id="logout-button" type="button">Cerrar sesión</button>
+    </div>
+  </dialog>
+  <!-- Modal de registro -->
+  <dialog class="modal form-modal" id="register-modal" aria-labelledby="register-title">
+    <form method="dialog" class="modal-close-form"><button class="modal-close" aria-label="Cerrar">×</button></form>
+    <div class="eyebrow eyebrow-dark">REGISTRO DE PRUEBA</div><h2 id="register-title">Crea tu perfil.</h2><p class="modal-intro">Completa los datos para probar el registro de estudiante.</p>
+    <form id="register-form" class="stacked-form">
+      <label>Nombre<input name="name" required maxlength="80" placeholder="Ej. Alex Estudiante"></label>
+      <label>Correo universitario<input name="email" type="email" required placeholder="alex@uas.edu.mx"></label>
+      <label>Celular <span class="optional">(opcional)</span><input name="phone" type="tel" maxlength="20" placeholder="667 123 4567"></label>
+      <label>Contraseña de prueba<input name="password" type="password" minlength="4" required placeholder="Al menos 4 caracteres"></label>
+      <label class="captcha-box"><span id="captcha-question">Verificación de prueba: —</span><input name="captcha" type="number" required placeholder="Respuesta"></label>
+      <p class="form-error hidden" id="register-error" role="alert"></p>
+      <button class="button button-primary submit-button" type="submit">Registrarme en la demo <span>→</span></button>
+      <p class="login-note">Este CAPTCHA es una pregunta local y se puede omitir; no reemplaza un servicio real.</p>
+    </form>
+  </dialog>
+  <!-- Modal de recuperación -->
+  <dialog class="modal form-modal" id="recovery-modal" aria-labelledby="recovery-title">
+    <form method="dialog" class="modal-close-form"><button class="modal-close" aria-label="Cerrar">×</button></form>
+    <div class="eyebrow eyebrow-dark">RECUPERACIÓN DE PRUEBA</div><h2 id="recovery-title">Recupera tu acceso.</h2><p class="modal-intro">Escribe el correo o celular asociado a tu cuenta.</p>
+    <form id="recovery-form" class="stacked-form">
+      <label>Correo o número de celular<input name="contact" type="text" required maxlength="150" placeholder="alex@uas.edu.mx o 667 123 4567"></label>
+      <button class="button button-primary submit-button" type="submit">Solicitar instrucciones <span>→</span></button>
+      <p class="login-note">Solo mostraremos una confirmación: esta demo no envía correo/SMS ni cambia contraseñas.</p>
+      <p class="form-error hidden" id="recovery-result" role="status"></p>
+    </form>
+  </dialog>
+  <!-- Modal de autenticación de dos factores -->
+  <dialog class="modal form-modal" id="two-factor-modal" aria-labelledby="two-factor-title">
+    <form method="dialog" class="modal-close-form"><button class="modal-close" aria-label="Cerrar">×</button></form>
+    <div class="eyebrow eyebrow-dark">SEGUNDO PASO DE PRUEBA</div><h2 id="two-factor-title">Verifica tu acceso.</h2><p class="modal-intro">En un servicio real enviaríamos un código a tu correo o celular.</p>
+    <div class="demo-code">Código visible solo para esta demo: <strong id="demo-code"></strong></div>
+    <form id="two-factor-form" class="stacked-form">
+      <label>Código de seis dígitos<input name="code" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" required placeholder="000000"></label>
+      <p class="form-error hidden" id="two-factor-error" role="alert"></p>
+      <button class="button button-primary submit-button" type="submit">Verificar <span>→</span></button>
+      <p class="login-note">El código no se envía y se muestra aquí para que puedas probar el flujo.</p>
+    </form>
+  </dialog>
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
