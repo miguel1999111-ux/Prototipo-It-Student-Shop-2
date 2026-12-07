@@ -227,7 +227,7 @@ function continuarDespuesDeLogin() {
 }
 
 function correoUASValido(email) {
-  return email.endsWith("@uas.edu.mx") || email.endsWith("@uas.edu");
+  return email.endsWith("@uas.edu.mx") || email.endsWith("@info.uas.edu.mx");
 }
 
 function mostrarCaptcha() {
