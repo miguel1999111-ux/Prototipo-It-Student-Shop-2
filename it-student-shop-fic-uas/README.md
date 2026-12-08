@@ -1,6 +1,6 @@
 # IT Student Shop
 
-Proyecto de prueba para practicar HTML, CSS, JavaScript y SQL en un nivel intermedio. La página simula un mercado para estudiantes de la Facultad de Informática.
+Proyecto de prueba para la entrega de un proyecto final de emprendimiento. La página simula un mercado para estudiantes de la Facultad de Informática.
 
 ## Abrir la demo
 
