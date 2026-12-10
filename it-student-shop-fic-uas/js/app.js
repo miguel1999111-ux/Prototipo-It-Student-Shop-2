@@ -7,6 +7,13 @@ let pendingAuthUser = null;
 let captchaAnswer = 0;
 let demoCode = "";
 let editingProductId = null;
+let selectedImages = [];
+let detailImageIndex = 0;
+let draggingImageIndex = null;
+let processingImages = false;
+let imageUploadGeneration = 0;
+let galleryTouchStartX = null;
+const MAX_PRODUCT_IMAGES = 5;
 
 function seleccionar(selector) {
   return document.querySelector(selector);
@@ -37,6 +44,62 @@ function obtenerIniciales(nombre) {
   return nombre.trim().split(/\s+/).slice(0, 2).map(function (palabra) {
     return palabra.charAt(0);
   }).join("").toUpperCase();
+}
+
+function imagenesProducto(producto) {
+  if (Array.isArray(producto.images) && producto.images.length) return producto.images;
+  return producto.image ? [producto.image] : [];
+}
+
+function mostrarPrevisualizacionImagenes() {
+  const contenedor = seleccionar("#sell-image-preview");
+  contenedor.innerHTML = selectedImages.map(function (imagen, indice) {
+    return '<div class="sell-image-item" draggable="true" data-image-index="' + indice + '">' +
+      '<img src="' + escapar(imagen) + '" alt="Vista previa de imagen ' + (indice + 1) + '">' +
+      '<span class="sell-image-name">' + (indice === 0 ? "Principal · " : "") + "Imagen " + (indice + 1) + "</span>" +
+      '<span class="sell-image-actions">' +
+      '<button type="button" data-image-action="up" data-image-index="' + indice + '" aria-label="Mover imagen ' + (indice + 1) + ' hacia arriba"' + (indice === 0 ? " disabled" : "") + '>↑</button>' +
+      '<button type="button" data-image-action="down" data-image-index="' + indice + '" aria-label="Mover imagen ' + (indice + 1) + ' hacia abajo"' + (indice === selectedImages.length - 1 ? " disabled" : "") + '>↓</button>' +
+      '<button type="button" data-image-action="remove" data-image-index="' + indice + '" aria-label="Quitar imagen ' + (indice + 1) + '">×</button>' +
+      "</span></div>";
+  }).join("");
+}
+
+function procesarArchivoImagen(archivo) {
+  return new Promise(function (resolve, reject) {
+    if (!archivo.type.startsWith("image/")) {
+      reject(new Error("Selecciona únicamente archivos de imagen."));
+      return;
+    }
+    if (archivo.size > 10 * 1024 * 1024) {
+      reject(new Error("Cada imagen debe pesar menos de 10 MB."));
+      return;
+    }
+
+    const lector = new FileReader();
+    lector.onerror = function () { reject(new Error("No se pudo leer uno de los archivos seleccionados.")); };
+    lector.onload = function () {
+      const imagen = new Image();
+      imagen.onerror = function () { reject(new Error("Uno de los archivos seleccionados no es una imagen válida.")); };
+      imagen.onload = function () {
+        const escala = Math.min(1, 1200 / Math.max(imagen.width, imagen.height));
+        const lienzo = document.createElement("canvas");
+        lienzo.width = Math.max(1, Math.round(imagen.width * escala));
+        lienzo.height = Math.max(1, Math.round(imagen.height * escala));
+        const contexto = lienzo.getContext("2d");
+        if (!contexto) {
+          reject(new Error("El navegador no pudo procesar la imagen."));
+          return;
+        }
+        contexto.fillStyle = "#fff";
+        contexto.fillRect(0, 0, lienzo.width, lienzo.height);
+        contexto.drawImage(imagen, 0, 0, lienzo.width, lienzo.height);
+        resolve(lienzo.toDataURL("image/jpeg", 0.78));
+      };
+      imagen.src = lector.result;
+    };
+    lector.readAsDataURL(archivo);
+  });
 }
 
 function esPropietario(producto) {
@@ -71,8 +134,9 @@ function mostrarProductos() {
   productGrid.innerHTML = productos.map(function (producto) {
     const favorito = state.favorites.includes(producto.id);
     const esPropio = esPropietario(producto);
-    const imagen = producto.image
-      ? '<img src="' + escapar(producto.image) + '" alt="" loading="lazy">'
+    const imagenPrincipal = imagenesProducto(producto)[0];
+    const imagen = imagenPrincipal
+      ? '<img src="' + escapar(imagenPrincipal) + '" alt="" loading="lazy">'
       : '<span class="product-emoji" aria-hidden="true">' + escapar(producto.emoji || "✳") + "</span>";
 
     return '<article class="product-card" data-product-id="' + escapar(producto.id) + '" tabindex="0">' +
@@ -93,24 +157,156 @@ function mostrarDetalle(id) {
   });
   if (!producto) return;
 
-  const imagen = producto.image
-    ? '<img src="' + escapar(producto.image) + '" alt="">'
+  const imagenes = imagenesProducto(producto);
+  detailImageIndex = 0;
+  const imagen = imagenes.length
+    ? '<img data-detail-image src="' + escapar(imagenes[0]) + '" alt="Imagen 1 de ' + imagenes.length + '">'
     : escapar(producto.emoji || "✳");
+  const galeria = imagenes.length > 1
+    ? '<button type="button" class="gallery-step previous" data-image-step="-1" aria-label="Imagen anterior">‹</button>' +
+      '<button type="button" class="gallery-step next" data-image-step="1" aria-label="Imagen siguiente">›</button>' +
+      '<span class="gallery-count" data-image-count>1 / ' + imagenes.length + "</span>"
+    : "";
   const acciones = esPropietario(producto)
     ? '<div class="detail-actions"><button class="button button-outline" data-edit-product="' + escapar(producto.id) + '">Editar publicación</button>' +
       '<button class="button button-danger" data-delete-product="' + escapar(producto.id) + '">Eliminar publicación</button></div>'
     : '<button class="button button-primary submit-button" data-order="' + escapar(producto.id) + '">' +
       (state.user ? "Agregar a mis pedidos" : "Inicia sesión para comprar") + " <span>→</span></button>";
   seleccionar("#product-modal-content").innerHTML =
-    '<div class="product-detail"><div class="product-detail-image">' + imagen + "</div>" +
+    '<div class="product-detail"><div class="product-detail-image" data-detail-gallery data-product-id="' + escapar(producto.id) + '" data-image-total="' + imagenes.length + '">' + imagen + galeria + "</div>" +
     '<div class="eyebrow eyebrow-dark">' + escapar(producto.category) + "</div>" +
     '<h2 id="product-modal-title">' + escapar(producto.title) + "</h2>" +
     '<strong class="detail-price">' + formatoPrecio(producto.price) + "</strong>" +
     "<p>" + escapar(producto.description) + "</p>" +
     '<div class="detail-seller">Publicado por <strong>' + escapar(producto.seller) + "</strong> · Modo de prueba</div>" +
-    acciones + "</div>";
+    acciones + "</div></div>";
   seleccionar("#product-modal").showModal();
 }
+
+function desplazarImagenDetalle(direccion) {
+  const galeria = seleccionar("[data-detail-gallery]");
+  if (!galeria) return;
+  const producto = state.products.find(function (item) {
+    return String(item.id) === galeria.dataset.productId;
+  });
+  if (!producto) return;
+  const imagenes = imagenesProducto(producto);
+  if (imagenes.length < 2) return;
+
+  detailImageIndex = (detailImageIndex + direccion + imagenes.length) % imagenes.length;
+  const imagen = galeria.querySelector("[data-detail-image]");
+  imagen.src = imagenes[detailImageIndex];
+  imagen.alt = "Imagen " + (detailImageIndex + 1) + " de " + imagenes.length;
+  galeria.querySelector("[data-image-count]").textContent = (detailImageIndex + 1) + " / " + imagenes.length;
+}
+
+seleccionar("#sell-image-preview").addEventListener("click", function (event) {
+  const boton = event.target.closest("[data-image-action]");
+  if (!boton || boton.disabled) return;
+  const indice = Number(boton.dataset.imageIndex);
+  const accion = boton.dataset.imageAction;
+
+  if (accion === "remove") selectedImages.splice(indice, 1);
+  if (accion === "up" && indice > 0) {
+    selectedImages.splice(indice - 1, 0, selectedImages.splice(indice, 1)[0]);
+  }
+  if (accion === "down" && indice < selectedImages.length - 1) {
+    selectedImages.splice(indice + 1, 0, selectedImages.splice(indice, 1)[0]);
+  }
+  mostrarPrevisualizacionImagenes();
+});
+
+seleccionar("#sell-image-preview").addEventListener("dragstart", function (event) {
+  const elemento = event.target.closest("[data-image-index]");
+  if (!elemento) return;
+  draggingImageIndex = Number(elemento.dataset.imageIndex);
+  elemento.classList.add("dragging");
+  event.dataTransfer.effectAllowed = "move";
+});
+
+seleccionar("#sell-image-preview").addEventListener("dragend", function (event) {
+  const elemento = event.target.closest("[data-image-index]");
+  if (elemento) elemento.classList.remove("dragging");
+  draggingImageIndex = null;
+});
+
+seleccionar("#sell-image-preview").addEventListener("dragover", function (event) {
+  if (event.target.closest("[data-image-index]")) event.preventDefault();
+});
+
+seleccionar("#sell-image-preview").addEventListener("drop", function (event) {
+  const destino = event.target.closest("[data-image-index]");
+  if (!destino || draggingImageIndex === null) return;
+  event.preventDefault();
+  const indiceDestino = Number(destino.dataset.imageIndex);
+  const imagen = selectedImages.splice(draggingImageIndex, 1)[0];
+  selectedImages.splice(indiceDestino, 0, imagen);
+  draggingImageIndex = null;
+  mostrarPrevisualizacionImagenes();
+});
+
+seleccionar("#sell-images").addEventListener("change", async function (event) {
+  const entrada = event.currentTarget;
+  const generacion = imageUploadGeneration;
+  const archivos = Array.from(entrada.files);
+  const error = seleccionar("#sell-error");
+  const boton = seleccionar('#sell-form button[type="submit"]');
+  error.classList.add("hidden");
+
+  if (selectedImages.length + archivos.length > MAX_PRODUCT_IMAGES) {
+    error.textContent = "Puedes agregar hasta " + MAX_PRODUCT_IMAGES + " imágenes por publicación.";
+    error.classList.remove("hidden");
+    entrada.value = "";
+    return;
+  }
+
+  if (!archivos.length) return;
+  processingImages = true;
+  boton.disabled = true;
+  entrada.disabled = true;
+  try {
+    const imagenes = await Promise.all(archivos.map(procesarArchivoImagen));
+    if (generacion !== imageUploadGeneration) return;
+    selectedImages = selectedImages.concat(imagenes);
+    mostrarPrevisualizacionImagenes();
+  } catch (errorImagen) {
+    if (generacion !== imageUploadGeneration) return;
+    error.textContent = errorImagen.message;
+    error.classList.remove("hidden");
+  } finally {
+    if (generacion === imageUploadGeneration) {
+      entrada.value = "";
+      processingImages = false;
+      boton.disabled = false;
+      entrada.disabled = false;
+    }
+  }
+});
+
+seleccionar("#product-modal-content").addEventListener("click", function (event) {
+  const control = event.target.closest("[data-image-step]");
+  if (control) desplazarImagenDetalle(Number(control.dataset.imageStep));
+});
+
+seleccionar("#product-modal").addEventListener("click", function (event) {
+  const modal = event.currentTarget;
+  const limites = modal.getBoundingClientRect();
+  const clicFuera = event.clientX < limites.left || event.clientX > limites.right ||
+    event.clientY < limites.top || event.clientY > limites.bottom;
+  if (clicFuera) modal.close();
+});
+
+seleccionar("#product-modal-content").addEventListener("touchstart", function (event) {
+  if (event.target.closest("[data-detail-gallery]")) galleryTouchStartX = event.changedTouches[0].clientX;
+}, { passive: true });
+
+seleccionar("#product-modal-content").addEventListener("touchend", function (event) {
+  const inicio = galleryTouchStartX;
+  galleryTouchStartX = null;
+  if (inicio === null || !event.target.closest("[data-detail-gallery]")) return;
+  const desplazamiento = event.changedTouches[0].clientX - inicio;
+  if (Math.abs(desplazamiento) > 40) desplazarImagenDetalle(desplazamiento < 0 ? 1 : -1);
+}, { passive: true });
 
 function mostrarPedidos() {
   const pedidosUsuario = state.user
@@ -250,7 +446,11 @@ function prepararFormulario(producto) {
   const formulario = seleccionar("#sell-form");
   const boton = formulario.querySelector('button[type="submit"]');
   editingProductId = producto ? producto.id : null;
+  imageUploadGeneration += 1;
+  processingImages = false;
   formulario.reset();
+  selectedImages = producto ? imagenesProducto(producto).slice() : [];
+  mostrarPrevisualizacionImagenes();
   seleccionar("#sell-error").classList.add("hidden");
 
   if (producto) {
@@ -258,7 +458,6 @@ function prepararFormulario(producto) {
     formulario.elements.price.value = producto.price;
     formulario.elements.category.value = producto.category;
     formulario.elements.description.value = producto.description;
-    formulario.elements.image.value = producto.image || "";
     seleccionar("#sell-title").textContent = "Edita tu publicación.";
     seleccionar("#sell-modal .modal-intro").textContent = "Actualiza los datos de tu artículo.";
     boton.innerHTML = "Guardar cambios <span>→</span>";
@@ -267,6 +466,7 @@ function prepararFormulario(producto) {
     seleccionar("#sell-modal .modal-intro").textContent = "Cuéntale a la comunidad qué tienes para ofrecer.";
     boton.innerHTML = "Publicar artículo <span>→</span>";
   }
+  seleccionar("#sell-images").disabled = false;
 }
 
 function editarProducto(id) {
@@ -530,6 +730,12 @@ seleccionar("#sell-form").addEventListener("submit", function (event) {
   const textoImagen = String(datos.get("image")).trim();
   const error = seleccionar("#sell-error");
 
+  if (processingImages) {
+    error.textContent = "Espera a que terminen de cargarse las imágenes.";
+    error.classList.remove("hidden");
+    return;
+  }
+
   if (!Number.isFinite(precio) || precio < 0 || precio > 100000) {
     error.textContent = "Escribe un precio entre $0 y $100,000 MXN.";
     error.classList.remove("hidden");
@@ -537,12 +743,12 @@ seleccionar("#sell-form").addEventListener("submit", function (event) {
   }
 
   const estabaEditando = editingProductId !== null;
-  let image = "";
+  let urlImagen = "";
   if (textoImagen) {
     try {
       const url = new URL(textoImagen);
       if (url.protocol !== "https:" && url.protocol !== "http:") throw new Error("URL no válida");
-      image = url.href;
+      urlImagen = url.href;
     } catch (errorImagen) {
       error.textContent = "La imagen debe tener una dirección web HTTP o HTTPS.";
       error.classList.remove("hidden");
@@ -550,12 +756,21 @@ seleccionar("#sell-form").addEventListener("submit", function (event) {
     }
   }
 
+  const imagenes = selectedImages.slice();
+  if (urlImagen && !imagenes.includes(urlImagen)) imagenes.push(urlImagen);
+  if (imagenes.length > MAX_PRODUCT_IMAGES) {
+    error.textContent = "Puedes agregar hasta " + MAX_PRODUCT_IMAGES + " imágenes por publicación.";
+    error.classList.remove("hidden");
+    return;
+  }
+
   const datosProducto = {
     title: String(datos.get("title")).trim(),
     price: precio,
     category: String(datos.get("category")),
     description: String(datos.get("description")).trim(),
-    image: image,
+    image: imagenes[0] || "",
+    images: imagenes,
     emoji: "✳",
     seller: state.user.name,
     seller_email: state.user.email,
@@ -592,6 +807,8 @@ seleccionar("#sell-form").addEventListener("submit", function (event) {
   state.save("productos", state.customProducts);
   editingProductId = null;
   formulario.reset();
+  selectedImages = [];
+  mostrarPrevisualizacionImagenes();
   error.classList.add("hidden");
   seleccionar("#sell-modal").close();
   mostrarProductos();

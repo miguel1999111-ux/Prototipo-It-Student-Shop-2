@@ -105,7 +105,9 @@
       <label>Nombre del artículo<input name="title" required maxlength="90" placeholder="Ej. Teclado mecánico 60%"></label>
       <div class="form-row"><label>Precio (MXN)<input name="price" type="number" min="0" max="100000" step="1" required placeholder="500"></label><label>Categoría<select name="category" required><option value="Tecnología">Tecnología</option><option value="Libros">Libros</option><option value="Accesorios">Accesorios</option><option value="Servicios">Servicios</option></select></label></div>
       <label>Descripción<textarea name="description" required maxlength="500" rows="3" placeholder="Describe el estado, detalles y dónde pueden encontrarte…"></textarea></label>
-      <label>URL de imagen <span class="optional">(opcional)</span><input name="image" type="url" placeholder="https://…"></label>
+      <label>Agregar imágenes desde tu dispositivo <span class="optional">(hasta 5 imágenes)</span><input id="sell-images" name="images" type="file" accept="image/*" multiple><span class="image-upload-help">Arrastra las imágenes para cambiar su orden; la primera será la principal.</span></label>
+      <div id="sell-image-preview" class="sell-image-preview" aria-live="polite"></div>
+      <label>URL de imagen adicional <span class="optional">(opcional)</span><input name="image" type="url" placeholder="https://…"></label>
       <button class="button button-primary submit-button" type="submit">Publicar artículo <span>→</span></button>
       <p class="form-error hidden" id="sell-error" role="alert"></p>
     </form>

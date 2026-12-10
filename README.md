@@ -16,7 +16,7 @@ El registro incluye un CAPTCHA aritmético de ejemplo. El inicio de sesión pide
 
 - Buscar artículos y filtrar por categoría.
 - Ordenar los resultados por precio o fecha.
-- Iniciar sesión para guardar favoritos, publicar, editar o eliminar tus artículos y agregar productos a pedidos.
+- Iniciar sesión para guardar favoritos, publicar, editar o eliminar tus artículos y agregar productos a pedidos. Al publicar, puedes cargar hasta cinco imágenes desde tu dispositivo, reordenarlas y desplazarte por ellas en el detalle del artículo.
 - Cerrar y volver a abrir la página para comprobar los datos guardados.
 
 ## Base de datos opcional: MySQL
